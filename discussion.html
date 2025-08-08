@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discussion Portal</title>
+    <link rel="stylesheet" href="discussion.css">
+</head>
+<body>
+    <div class="discussion-portal-container">
+        <div class="header">
+            <h1>Discussion Portal</h1>
+        </div>
+        <div class="main-content">
+            <div class="left-pane">
+                <div class="controls">
+                    <button id="new-question-btn">New Question Form</button>
+                    <input type="text" id="search-box" placeholder="Search questions...">
+                </div>
+                <div id="question-list" class="question-list">
+                </div>
+            </div>
+            <div class="right-pane">
+                <div id="welcome-message" class="welcome-message">
+                    <h2>Welcome to the Discussion Portal</h2>
+                    <p>Enter a subject and question to get started.</p>
+                </div>
+                <div id="question-form-section" class="form-section">
+                    <form id="question-form">
+                        <label for="subject">Subject:</label>
+                        <input type="text" id="subject" name="subject" required>
+                        <label for="question-body">Question</label>
+                        <textarea id="question-body" name="question-body" required></textarea>
+                        <button type="submit" id="submit-question-btn">Submit Question</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="discussion.js"></script>
+</body>
+</html>
