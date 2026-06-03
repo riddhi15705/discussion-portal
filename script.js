@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             listItem.innerHTML = `
                 <div class="task-content">
-                    <h3>${task.title}</h3>
+                   <h3>${task.title}</h3>
                     <p>${task.description}</p>
                 </div>
                 <div class="task-actions">
