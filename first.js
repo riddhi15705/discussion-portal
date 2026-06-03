@@ -129,12 +129,11 @@ function createDiscussionPortal() {
 
   function getQuestFromLocalStorage() {
     const questions = localStorage.getItem('questions');
-    return questions ? JSON.stringify(questions):[];
+    return questions ? JSON.parse(questions):[];
   }
 
   function saveQuestiontoLocalStorage(questions) {
-    localStorage.getItem('questions');
-    return questions?JSON.stringify(questions):[];
+    localStorage.setItem('questions', JSON.stringify(questions));
   }
 
   function renderQuestions() {
@@ -144,34 +143,73 @@ function createDiscussionPortal() {
     if(questions.length == 0) {
         const noQuestMessage = document.createElement("p");
         noQuestMessage.textContent = "No questions submitted yet.Be the first to ask one!";
-        noQuestMessage.style.fontStyle = "Itaic";
+        noQuestMessage.style.fontStyle = "Italic";
         noQuestMessage.style.color = "#888";
         submittedQuestionContainer.appendChild(noQuestMessage);
     }
     else {
-        const heading = document.createElement("h2");
-        heading.textContent = "Submitted Questions";
-        heading.style.marginBottom = "20px";
-        submittedQuestionContainer.appendChild(heading);
+      const heading = document.createElement("h2");
+      heading.textContent = "Submitted Questions";
+      heading.style.marginBottom = "20px";
+      submittedQuestionContainer.appendChild(heading);
+
+      questions.forEach(question => {
+        const questionDiv = document.createElement("div");
+        questionDiv.style.border = "1px solid #ddd";
+        questionDiv.style.padding = "15px";
+        questionDiv.style.marginBottom = "15px";
+        questionDiv.style.borderRadius = "8px";
+
+        const subjectHeading = document.createElement("h3");
+        subjectHeading.textContent = question.subject;
+        subjectHeading.style.marginTop = "0";
+
+        const questionParagraph = document.createElement("p");
+        questionParagraph.textContent = question.question;
 
         questions.forEach(question => {
-            const questionDiv = document.createElement("div");
-            questionDiv.style.border = "1px solid #ddd";
-            questionDiv.style.padding = "15px";
-            questionDiv.style.marginBottom = "15px";
-            questionDiv.style.borderRadius = "8px";
+          const questionDiv = document.createElement("div");
+          questionDiv.style.border = "1px solid #ddd";
+          questionDiv.style.padding = "15px";
+          questionDiv.style.marginBottom = "15px";
+          questionDiv.style.borderRadius = "8px";
 
-            const subjectHeading = document.createElement("h3");
-            subjectHeading.textContent = question.subject;
-            subjectHeading.style.marginTop = "0";
+          const subjectHeading = document.createElement("h3");
+          subjectHeading.textContent = question.subject;
+          subjectHeading.style.marginTop = "0";
 
-            const questionParagraph = document.createElement("p");
-            questionParagraph.textContent = question.question;
+          const questionParagraph = document.createElement("p");
+          questionParagraph.textContent = question.question;
 
-            questionDiv.appendChild(subjectHeading);
-            questionDiv.appendChild(questionParagraph);
-            submittedQuestionContainer.appendChild(questionDiv);
+          // ADD THIS DELETE BUTTON
+          const deleteBtn = document.createElement("button");
+          deleteBtn.textContent = "Delete";
+          deleteBtn.style.backgroundColor = "#dc3545";
+          deleteBtn.style.color = "white";
+          deleteBtn.style.border = "none";
+          deleteBtn.style.padding = "8px 16px";
+          deleteBtn.style.borderRadius = "4px";
+          deleteBtn.style.cursor = "pointer";
+          deleteBtn.style.marginTop = "10px";
+          deleteBtn.dataset.id = question.id; // Store the question ID
+
+          deleteBtn.addEventListener("click", () => {
+            const questions = getQuestFromLocalStorage();
+            const filteredQuestions = questions.filter(q => q.id !== question.id);
+            saveQuestiontoLocalStorage(filteredQuestions);
+            renderQuestions();
+          });
+
+          questionDiv.appendChild(subjectHeading);
+          questionDiv.appendChild(questionParagraph);
+          questionDiv.appendChild(deleteBtn); // Add delete button to the card
+          submittedQuestionContainer.appendChild(questionDiv);
         });
+
+        questionDiv.appendChild(subjectHeading);
+        questionDiv.appendChild(questionParagraph);
+        submittedQuestionContainer.appendChild(questionDiv);
+      });
     }
   }
 
@@ -210,15 +248,75 @@ function createDiscussionPortal() {
 
     submittedQuestionContainer.style.display = "block";
 
-    renderQuestions();
     submittedMessage.style.display ="none";
     questionForm.style.display = "none";
     subjectInput.value = '';
     questionTextarea.value = ''; 
+
+    renderQuestions();
+  });
+
+  clearQuestionBtn.addEventListener("click", () => {
+    if (confirm("Are you sure you want to delete all questions?")) {
+      localStorage.removeItem('questions');
+      renderQuestions();
+    }
+  });
+
+  searchInput.addEventListener("input", () => {
+    const searchTerm = searchInput.value.toLowerCase().trim();
+    const questions = getQuestFromLocalStorage();
+    submittedQuestionContainer.innerHTML = '';
+
+    if (searchTerm === "") {
+      // If search is empty, show all questions
+      renderQuestions();
+      return;
+    }
+
+    // Filter questions matching the search term
+    const filteredQuestions = questions.filter(question => 
+      question.subject.toLowerCase().includes(searchTerm) || 
+      question.question.toLowerCase().includes(searchTerm)
+    );
+
+    if (filteredQuestions.length === 0) {
+      const noResultMessage = document.createElement("p");
+      noResultMessage.textContent = "No questions found matching your search.";
+      noResultMessage.style.fontStyle = "Italic";
+      noResultMessage.style.color = "#888";
+      submittedQuestionContainer.appendChild(noResultMessage);
+    } else {
+      const heading = document.createElement("h2");
+      heading.textContent = "Search Results";
+      heading.style.marginBottom = "20px";
+      submittedQuestionContainer.appendChild(heading);
+
+      filteredQuestions.forEach(question => {
+        const questionDiv = document.createElement("div");
+        questionDiv.style.border = "1px solid #ddd";
+        questionDiv.style.padding = "15px";
+        questionDiv.style.marginBottom = "15px";
+        questionDiv.style.borderRadius = "8px";
+
+        const subjectHeading = document.createElement("h3");
+        subjectHeading.textContent = question.subject;
+        subjectHeading.style.marginTop = "0";
+
+        const questionParagraph = document.createElement("p");
+        questionParagraph.textContent = question.question;
+
+        questionDiv.appendChild(subjectHeading);
+        questionDiv.appendChild(questionParagraph);
+        submittedQuestionContainer.appendChild(questionDiv);
+      });
+    }
   });
 
   questionForm.appendChild(subjectInput);
   questionForm.appendChild(questionTextarea);
   questionForm.appendChild(submitBtn);
+
+  renderQuestions();
 }
 createDiscussionPortal();
